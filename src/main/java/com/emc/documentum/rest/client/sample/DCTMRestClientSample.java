@@ -8,12 +8,15 @@ import java.util.List;
 import com.emc.documentum.rest.client.sample.cases.Sample;
 import com.emc.documentum.rest.client.sample.client.DCTMRestClient;
 import com.emc.documentum.rest.client.sample.model.RestObject;
+import com.emc.documentum.rest.client.sample.ui.EnterpriseFiltersFrame;
 
 import static com.emc.documentum.rest.client.sample.cases.Sample.loadSamples;
 import static com.emc.documentum.rest.client.sample.client.DCTMRestClientBuilder.buildWithPrompt;
 import static com.emc.documentum.rest.client.sample.client.util.Debug.printNewLine;
 import static com.emc.documentum.rest.client.sample.client.util.Reader.read;
 import static com.emc.documentum.rest.client.sample.client.util.Reader.readEnterToContinue;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 /**
  * sample application uses DCTMRestClient
@@ -23,6 +26,16 @@ public class DCTMRestClientSample {
     private static final String NEWLINE = System.getProperty("line.separator");
     
     public static void main(String[] args) throws Exception {
+        // Optional UX demo mode (does not require connecting to a REST server).
+        if (args != null) {
+            for (int i = 0; i < args.length; i++) {
+                if ("--filters-ui".equals(args[i]) || "filters-ui".equals(args[i]) || "ui".equals(args[i])) {
+                    launchFiltersUi();
+                    return;
+                }
+            }
+        }
+
         client = buildWithPrompt();
         
         double version = client.getMajorVersion();
@@ -54,5 +67,20 @@ public class DCTMRestClientSample {
             }
             readEnterToContinue();
         }
+    }
+
+    private static void launchFiltersUi() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                } catch (Throwable ignored) {
+                    // best effort only
+                }
+                EnterpriseFiltersFrame frame = new EnterpriseFiltersFrame();
+                frame.setVisible(true);
+            }
+        });
     }
 }
