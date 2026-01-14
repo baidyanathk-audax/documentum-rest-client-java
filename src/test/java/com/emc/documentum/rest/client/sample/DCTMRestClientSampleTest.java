@@ -38,6 +38,10 @@ public class DCTMRestClientSampleTest {
     }
     @DataPoints
     public static DCTMRestClient[] getData() {
+        // Avoid instantiating clients (which may call the server) when tests are disabled.
+        if(!enable) {
+            return new DCTMRestClient[] { null };
+        }
         return new DCTMRestClient[] {
                 DCTMRestClientBuilder.buildSilently(DCTMRestClientBinding.XML, p.getProperty("test.context.root"), p.getProperty("test.repository"), p.getProperty("test.username"), p.getProperty("test.password")),
                 DCTMRestClientBuilder.buildSilently(DCTMRestClientBinding.JSON, p.getProperty("test.context.root"), p.getProperty("test.repository"), p.getProperty("test.username"), p.getProperty("test.password"))};
